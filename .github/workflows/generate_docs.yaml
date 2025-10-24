@@ -1,0 +1,39 @@
+name: Generate and Deploy Docs
+
+on:
+  push:
+    branches:
+      - main  # or 'master'
+    paths:
+      - 'petstore.yaml' # Only run when the source file changes!
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: |
+        pip install pyyaml
+
+    - name: Run Python script to generate Markdown
+      # Note: We run the script from the root, not the 'script' folder
+      run: python script/generate_md.py
+
+    - name: Commit and Push changes
+      # This action handles committing the newly generated 'docs/' files
+      uses: stefanzweifel/git-auto-commit-action@v5
+      with:
+        # Commit the generated files from the 'docs' folder
+        commit_message: "Docs: Automated update from petstore.yaml"
+        file_pattern: 'docs/*.md'
+        # Ensures a commit is only created if files in 'docs/' have changed
+        skip_if_no_changes: true
